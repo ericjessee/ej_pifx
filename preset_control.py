@@ -6,11 +6,18 @@ from time import sleep
 from guitarix_presets import *
 from guitarix_presets import _Getch
 from lib_1_8tft import *
+from jack_client import *
+import binascii
 
 def display_current_preset(sock, text_display):
     bank, preset = sock.get_current_preset()
     print(f'{bank}, {preset}')
     print_text(text_display, f"Bank: {bank}\nPreset:\n{preset}", 0, 0)
+
+def process_midi(client, port):
+    for offset, data in port.incoming_midi_events():
+        print('{}: 0x{}'.format(client.last_frame_time + offset,
+                                  binascii.hexlify(data).decode()))
 
 def preset_loop(text_display):
     #start guitarix with rpc port at 7000
@@ -27,10 +34,11 @@ def preset_loop(text_display):
     next_bank = next_bank + 1
     # print current bank/preset
     display_current_preset(sock, text_display)
+    midi_client, midi_port = init_client()
     while sock:
-        sleep(1)
-        display_current_preset(sock, text_display)
-        
+        #sleep(1)
+        #display_current_preset(sock, text_display)
+        process_midi(midi_client, midi_port)
     #     # wait for input
     #     getch = _Getch()
     #     x = getch()
