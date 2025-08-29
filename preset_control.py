@@ -16,8 +16,7 @@ def display_current_preset(sock, text_display):
 
 def process_midi(client, port):
     for offset, data in port.incoming_midi_events():
-        print('{}: 0x{}'.format(client.last_frame_time + offset,
-                                  binascii.hexlify(data).decode()))
+        print(f'{bytes(data).hex()}')
 
 def preset_loop(text_display):
     #start guitarix with rpc port at 7000
